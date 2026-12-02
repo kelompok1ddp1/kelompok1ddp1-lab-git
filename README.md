@@ -1,13 +1,13 @@
-# HeyPiko — Habit & Energy Pattern Tracker
+# HeyPiko [ Habit & Energy Pattern Tracker ]
 
-**Kelompok 1 DDP 1 (`kelompok1ddp1-lab-git`) — Asdos Kalfin**
+**Kelompok 1 DDP 1 (`kelompok1ddp1-lab-git`) - Asdos Kalfin**
 - Anyakarina
 - Aurelia Oktavani Wijayanto
 - Grivinie Gwynneth Agustin
 
 Aplikasi pelacak kebiasaan dan pola energi harian berbasis Python + Streamlit dengan karakter pendamping **Piko**.
 
-## Struktur Proyek (Modular untuk Kerja Kelompok)
+## Struktur Proyek
 
 ```text
 heypiko/
