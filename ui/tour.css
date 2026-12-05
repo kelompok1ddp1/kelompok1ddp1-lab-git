@@ -1,0 +1,128 @@
+/* Guided tour "Demo Web" Piko: overlay, spotlight, tooltip, modal, tombol melayang. */
+#piko-tour-root, #piko-tour-root * {
+    box-sizing: border-box;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+#piko-tour-root h2 { font-family: 'Baloo 2', 'Nunito', sans-serif; margin: 0; padding: 0; color: #3F1D58; }
+#piko-tour-root p { margin: 0; color: #3F1D58; }
+#piko-tour-root button { font-family: inherit; }
+
+@keyframes pkTourFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pkTourPulse { 0% { transform: scale(1); opacity: 0.95; } 100% { transform: scale(1.08); opacity: 0; } }
+@keyframes pkTourPop { 0% { transform: scale(0.9); opacity: 0; } 70% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ---------- Tombol "Demo Web" yang selalu ada ---------- */
+.pk-tour-fab {
+    position: fixed; right: 20px; bottom: 20px; z-index: 2147482000;
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 11px 14px;
+    border-radius: 999px; border: 2px solid #7B4AA5; cursor: pointer;
+    background: linear-gradient(135deg, #A062C8 0%, #7B4AA5 100%); color: #FFFDFB;
+    font-size: 0.92rem; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(123, 74, 165, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 210ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 210ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pk-tour-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 28px rgba(123, 74, 165, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+.pk-tour-fab:active { transform: translateY(1px) scale(0.95); }
+.pk-tour-fab:focus-visible, .pk-btn:focus-visible, .pk-tour-close:focus-visible {
+    outline: 3px solid #FFD23F; outline-offset: 3px;
+}
+.pk-tour-fab.is-hidden { display: none; }
+.pk-tour-fab svg { flex-shrink: 0; }
+
+/* ---------- Overlay & spotlight ---------- */
+.pk-tour-blocker { position: fixed; inset: 0; z-index: 2147482100; display: none; background: transparent; }
+.pk-tour-blocker.is-open { display: block; }
+.pk-tour-blocker.is-dim { background: rgba(63, 29, 88, 0.64); }
+
+.pk-tour-spot {
+    position: fixed; z-index: 2147482200; display: none; pointer-events: none; border-radius: 22px;
+    box-shadow: 0 0 0 100vmax rgba(63, 29, 88, 0.64);
+    outline: 3px solid #FFD23F; outline-offset: 0;
+}
+.pk-tour-spot.is-open { display: block; }
+.pk-tour-spot.is-moving { transition: top 260ms ease, left 260ms ease, width 260ms ease, height 260ms ease; }
+.pk-tour-spot::after {
+    content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 3px solid #FFD23F;
+    animation: pkTourPulse 1.7s ease-out infinite;
+}
+
+/* ---------- Tooltip ---------- */
+.pk-tour-tip {
+    position: fixed; z-index: 2147482300; display: none; width: min(370px, calc(100vw - 24px));
+    background: #FFFDFB; border: 2.5px solid #A062C8; border-radius: 26px; padding: 16px 18px 14px 18px;
+    color: #3F1D58; box-shadow: 0 18px 44px rgba(63, 29, 88, 0.38), inset 0 2px 0 #FFFFFF;
+}
+.pk-tour-tip.is-open { display: block; animation: pkTourPop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pk-tour-tip.is-sheet {
+    left: 12px !important; right: 12px !important; bottom: 12px !important; top: auto !important;
+    width: auto; max-height: 52vh; overflow-y: auto;
+}
+.pk-tour-arrow { position: absolute; width: 16px; height: 16px; background: #FFFDFB; border: 2.5px solid #A062C8; transform: rotate(45deg); display: none; }
+.pk-tour-tip.is-bottom .pk-tour-arrow { display: block; top: -10px; border-right: 0; border-bottom: 0; }
+.pk-tour-tip.is-top .pk-tour-arrow { display: block; bottom: -10px; border-left: 0; border-top: 0; }
+.pk-tour-tip.is-right .pk-tour-arrow { display: block; left: -10px; border-right: 0; border-top: 0; }
+.pk-tour-tip.is-left .pk-tour-arrow { display: block; right: -10px; border-left: 0; border-bottom: 0; }
+
+.pk-tour-head { display: flex; align-items: center; gap: 12px; }
+.pk-tour-guide { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; animation: pkTourFloat 3.4s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(123, 74, 165, 0.25)); }
+.pk-tour-meta { flex: 1 1 auto; min-width: 0; }
+.pk-tour-count { display: block; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #5B3578; margin-bottom: 6px; }
+.pk-tour-progress { height: 7px; border-radius: 999px; background: #E6C6F7; overflow: hidden; }
+.pk-tour-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #A062C8, #7B4AA5); transform-origin: left center; transition: transform 300ms ease; }
+.pk-tour-close {
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #CDA8E6; background: #FFFDFB;
+    color: #3F1D58; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background 150ms ease;
+}
+.pk-tour-close:hover { transform: scale(1.1) rotate(6deg); background: #E6C6F7; }
+.pk-tour-close:active { transform: scale(0.92); }
+
+.pk-tour-tip h2 { font-size: 1.28rem; font-weight: 800; margin: 12px 0 4px 0; line-height: 1.2; }
+.pk-tour-tip .pk-tour-text { font-size: 0.93rem; font-weight: 600; line-height: 1.55; }
+.pk-tour-action {
+    display: flex; gap: 9px; align-items: flex-start; margin-top: 11px; padding: 9px 12px; border-radius: 16px;
+    background: #FFF4CE; border: 1.5px solid #E5B72A; font-size: 0.86rem; font-weight: 800; line-height: 1.45; color: #3F1D58;
+}
+.pk-tour-action svg { flex: 0 0 auto; margin-top: 2px; }
+.pk-tour-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.pk-spacer { flex: 1 1 auto; }
+
+.pk-btn {
+    border-radius: 999px; padding: 8px 17px; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+    border: 2px solid #CDA8E6; background: linear-gradient(180deg, #FFFDFB 0%, #E6C6F7 100%); color: #3F1D58;
+    box-shadow: 0 4px 10px rgba(123, 74, 165, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 210ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 210ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pk-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 9px 18px rgba(123, 74, 165, 0.28); }
+.pk-btn:active { transform: translateY(1px) scale(0.95); }
+.pk-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.pk-btn.primary { background: linear-gradient(135deg, #A062C8 0%, #7B4AA5 100%); border-color: #7B4AA5; color: #FFFDFB; }
+.pk-btn.ghost { background: transparent; box-shadow: none; border-color: transparent; text-decoration: underline; padding-left: 8px; padding-right: 8px; }
+
+/* ---------- Modal sapaan & layar selesai ---------- */
+.pk-tour-modal {
+    position: fixed; inset: 0; z-index: 2147482400; display: none; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(63, 29, 88, 0.62);
+}
+.pk-tour-modal.is-open { display: flex; }
+.pk-tour-card {
+    width: min(450px, 100%); text-align: center; padding: 26px 28px 24px 28px; border-radius: 30px;
+    background: linear-gradient(160deg, #FFFDFB 0%, #F6E1FB 55%, #FBEBE0 100%);
+    border: 2.5px solid #A062C8; box-shadow: 0 24px 60px rgba(63, 29, 88, 0.45), inset 0 2px 0 #FFFFFF;
+    animation: pkTourPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; position: relative;
+}
+.pk-tour-card img { width: 150px; height: 150px; object-fit: contain; animation: pkTourFloat 3.6s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(123, 74, 165, 0.3)); }
+.pk-tour-card h2 { font-size: 1.7rem; font-weight: 800; margin: 6px 0 8px 0; }
+.pk-tour-card .pk-tour-text { font-size: 0.98rem; font-weight: 600; line-height: 1.6; }
+.pk-tour-card .pk-tour-foot { justify-content: center; margin-top: 20px; }
+.pk-tour-card .pk-btn { padding: 10px 22px; font-size: 0.95rem; }
+
+@media (max-width: 768px) {
+    .pk-tour-fab { right: 14px; bottom: 14px; padding: 10px 15px 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-tour-guide, .pk-tour-card img, .pk-tour-spot::after, .pk-tour-tip.is-open, .pk-tour-card { animation: none !important; }
+    .pk-tour-fab, .pk-btn, .pk-tour-close, .pk-tour-progress span, .pk-tour-spot.is-moving { transition: none !important; }
+    .pk-tour-fab:hover, .pk-btn:hover, .pk-tour-fab:active, .pk-btn:active, .pk-tour-close:hover { transform: none !important; }
+}

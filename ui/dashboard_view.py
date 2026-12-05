@@ -1,162 +1,251 @@
-"""
-ui/dashboard_view.py
---------------------
-Halaman utama: Piko Companion Dashboard.
-Menampilkan karakter Piko, dialog kontekstual, tombol cepat Check-in,
-Flexible Streak mingguan, dan ringkasan skor 7 hari terakhir.
-"""
+"""Halaman Dashboard Piko: 3 blok utama (Piko, Hari Ini, Minggu Ini) dengan progressive disclosure."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
-from typing import Any
+import html
+from datetime import date
+from typing import Any, Dict, List
 
 import streamlit as st
 
-from analytics import calculate_weekly_consistency
-from piko_engine import get_piko_state
-from ui.styles import load_image_base64
+from analytics import get_weekly_consistency, get_weekly_mission
+from data_manager import get_log_by_date
+from piko_engine import get_piko_image_html, get_piko_state, svg_icon
+from ui.components import (
+    SLEEP_TARGET,
+    WATER_TARGET,
+    first_sentence,
+    progress_bar_html,
+    ring_html,
+    water_glasses_html,
+    week_checklist_html,
+)
+
+INDONESIAN_MONTHS = [
+    "",
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
+]
+INDONESIAN_DAYS_FULL = [
+    "Senin",
+    "Selasa",
+    "Rabu",
+    "Kamis",
+    "Jumat",
+    "Sabtu",
+    "Minggu",
+]
+
+ICON_COLOR = "#7B4AA5"
 
 
-def render_dashboard(logs: list[dict[str, Any]]) -> None:
-    """Merender halaman Beranda / Piko Companion Dashboard."""
-    today_str = date.today().strftime("%Y-%m-%d")
-    today_log = next((log for log in logs if log.get("date") == today_str), None)
+def _format_tanggal_indo(d: date) -> str:
+    day_name = INDONESIAN_DAYS_FULL[d.weekday()]
+    month_name = INDONESIAN_MONTHS[d.month]
+    return f"{day_name}, {d.day} {month_name} {d.year}"
 
-    piko = get_piko_state(today_log)
-    theme = piko["theme"]
-    battery = piko["battery_percent"]
-    battery_label = f"{battery}%" if battery is not None else "--%"
-    bar_width = battery if battery is not None else 12
 
-    img_b64 = load_image_base64(piko["asset_name"])
-    if img_b64:
-        avatar_html = (
-            f'<div class="piko-avatar-wrap">'
-            f'<img src="data:image/png;base64,{img_b64}" class="piko-avatar" alt="Piko" />'
-            f"</div>"
+def _section_heading(icon: str, text: str) -> None:
+    st.markdown(
+        f'<h3 class="section-heading">{svg_icon(icon, size=19, color=ICON_COLOR)}<span>{html.escape(text)}</span></h3>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_dashboard(logs: List[Dict[str, Any]]) -> None:
+    """Merender halaman utama Dashboard Piko."""
+    today = date.today()
+    today_str = today.strftime("%Y-%m-%d")
+    today_log = get_log_by_date(today_str)
+    piko_state = get_piko_state(today_log)
+    consistency = get_weekly_consistency(logs)
+    mission = get_weekly_mission(logs)
+
+    st.markdown(
+        f'<div class="page-header">'
+        f'<div class="page-eyebrow">{svg_icon("calendar", size=14, color=ICON_COLOR)}<span>{_format_tanggal_indo(today)}</span></div>'
+        f'<h1 class="page-title">Halo! Apa kabar energimu hari ini?</h1>'
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+
+    # ================= BLOK 1: PIKO (fokus utama) =================
+    piko_img_html = get_piko_image_html(
+        piko_state["image_path"],
+        size=170,
+        alt_text=f"Maskot Piko dalam kondisi {piko_state['status_label']}",
+        floating=True,
+    )
+    if today_log:
+        battery_ring = ring_html(
+            piko_state["battery_percent"],
+            100,
+            f"{piko_state['battery_percent']}%",
+            "Baterai Piko",
+            size=112,
+            stroke=12,
         )
     else:
-        avatar_html = (
-            '<div class="piko-avatar-wrap">'
-            '<div style="width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.65);'
-            'display:flex;align-items:center;justify-content:center;font-size:2.4rem;">✨</div>'
-            "</div>"
+        battery_ring = ring_html(0, 100, "?", "Belum check-in", size=112, stroke=12, aria_extra="Baterai belum terukur")
+
+    hero_html = (
+        f'<div class="piko-hero-card piko-tour-hero" style="background:{piko_state["bg_gradient"]}; '
+        f'border: 2px solid {piko_state["border_color"]};">'
+        f'<div class="piko-hero-deco-top">{svg_icon("star_fill", size=22, extra_class="piko-star-twinkle")}</div>'
+        f'<div class="piko-hero-grid">'
+        f'<div class="piko-hero-avatar">{piko_img_html}</div>'
+        f'<div class="piko-hero-content">'
+        f'<span class="piko-status-pill" style="background:{piko_state["badge_bg"]}; color:{piko_state["badge_text"]};">'
+        f'{svg_icon("star_fill", size=14)}<span>{html.escape(piko_state["status_label"])}</span></span>'
+        f'<p class="piko-hero-message">{html.escape(first_sentence(piko_state["message"]))}</p>'
+        f'<span class="piko-context-pill">{html.escape(piko_state["context_note"])}</span>'
+        f"</div>"
+        f'<div class="piko-hero-ring">{battery_ring}</div>'
+        f"</div>"
+        f"</div>"
+    )
+    st.markdown(hero_html, unsafe_allow_html=True)
+
+    cta_col1, cta_col2, _ = st.columns([1.35, 1.2, 1.45])
+    with cta_col1:
+        cta_text = "Perbarui Check-in Hari Ini" if today_log else "Check-in Hari Ini"
+        if st.button(cta_text, type="primary", use_container_width=True, key="hero_cta_checkin"):
+            st.session_state["edit_date"] = today_str if today_log else None
+            st.session_state["active_page"] = "checkin"
+            st.rerun()
+    with cta_col2:
+        if st.button("Lihat Pola Energi", use_container_width=True, key="hero_cta_insight"):
+            st.session_state["active_page"] = "insight"
+            st.rerun()
+
+    with st.expander("Pesan lengkap dari Piko"):
+        st.markdown(
+            f'<p class="pk-detail-text">{html.escape(piko_state["message"])}</p>',
+            unsafe_allow_html=True,
         )
 
-    subtip_html = (
-        f'<div class="piko-subtip">{piko["sub_tip"]}</div>' if piko.get("sub_tip") else ""
-    )
+    st.markdown('<div class="pk-section-gap"></div>', unsafe_allow_html=True)
 
-    # 1. Kartu Hero Piko
-    st.markdown(
-        f"""
-        <div class="piko-hero" style="background:{theme['card_bg']}; border-color:{theme['card_border']};">
-            <div class="piko-top-row">
-                <span class="piko-pill" style="background:{theme['pill_bg']}; color:{theme['pill_text']};">
-                    ● {piko['label']}
-                </span>
-                <span class="piko-battery-text" style="color:{theme['accent']};">
-                    Baterai {battery_label}
-                </span>
-            </div>
-            {avatar_html}
-            <div class="piko-speech">
-                “{piko['message']}”
-            </div>
-            <div class="battery-track">
-                <div class="battery-fill" style="width:{bar_width}%; background:{theme['bar_color']};"></div>
-            </div>
-            {subtip_html}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    # ================= BLOK 2: HARI INI =================
+    _section_heading("sparkles", "Hari Ini")
 
-    # 2. Tombol Cepat Check-in Hari Ini
-    cta_label = "Perbarui Check-in Hari Ini" if today_log else "Check-in Hari Ini (30 Detik)"
-    if st.button(cta_label, type="primary", use_container_width=True, key="dash_cta_checkin"):
-        st.session_state["edit_date"] = None
-        st.session_state["page"] = "checkin"
-        st.rerun()
-
-    st.markdown("<div style='height: 0.45rem;'></div>", unsafe_allow_html=True)
-
-    # 3. Kartu Flexible Streak & Weekly Consistency Score
-    consistency = calculate_weekly_consistency(logs)
-    dots_html_parts = []
-    for d in consistency["days"]:
-        classes = ["day-circle"]
-        if d["filled"]:
-            classes.append("filled")
-        if d["is_today"]:
-            classes.append("today")
-        mark = "✓" if d["filled"] else str(d["day_num"])
-        dots_html_parts.append(
-            f'<div class="day-item">'
-            f'<span class="day-label">{d["day_short"]}</span>'
-            f'<div class="{" ".join(classes)}">{mark}</div>'
+    if today_log:
+        water = int(today_log["water_glasses"])
+        sleep = float(today_log["sleep_hours"])
+        sleep_sub = (
+            "Tidur cukup, mantap!"
+            if sleep >= SLEEP_TARGET
+            else f"Kurang {_fmt(SLEEP_TARGET - sleep)} jam dari target"
+        )
+        today_html = (
+            f'<div class="soft-card piko-tour-today">'
+            f'<div class="pk-today-grid">'
+            f'<div class="pk-today-main">'
+            f'<div class="card-kicker">{svg_icon("droplet", size=15, color=ICON_COLOR)}<span>Air Minum</span></div>'
+            f"{water_glasses_html(water, WATER_TARGET)}"
+            f'<div class="pk-gap-sm"></div>'
+            f'<div class="card-kicker">{svg_icon("moon", size=15, color=ICON_COLOR)}<span>Tidur Semalam</span></div>'
+            f'{progress_bar_html(sleep, SLEEP_TARGET, "Target 7 jam", value_text=f"{_fmt(sleep)} / 7 jam", sub_text=sleep_sub)}'
+            f"</div>"
+            f'<div class="pk-today-rings">'
+            f'{ring_html(today_log["energy"], 5, f"{today_log["energy"]}/5", "Energi", size=88, stroke=9)}'
+            f'{ring_html(today_log["focus"], 5, f"{today_log["focus"]}/5", "Fokus", size=88, stroke=9)}'
+            f"</div>"
+            f"</div>"
             f"</div>"
         )
-    dots_html = "".join(dots_html_parts)
+        st.markdown(today_html, unsafe_allow_html=True)
 
-    st.markdown(
-        f"""
-        <div class="paper-card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#756B62;">
-                        Konsistensi 7 Hari Terakhir
-                    </div>
-                    <div class="font-serif" style="font-size:1.2rem; font-weight:700; margin-top:0.15rem;">
-                        {consistency['filled_days']}/7 Hari ({consistency['percentage']}%)
-                    </div>
-                </div>
-                <span class="piko-pill" style="background:#EDF3EE; color:#366049;">
-                    {consistency['badge']}
-                </span>
-            </div>
-            <div class="week-dots">{dots_html}</div>
-            <div style="font-size:0.82rem; color:#756B62; line-height:1.4;">
-                {consistency['note']}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # 4. Ringkasan Cepat 7 Hari Terakhir
-    cutoff = (date.today() - timedelta(days=6)).strftime("%Y-%m-%d")
-    recent_logs = [log for log in logs if log.get("date", "") >= cutoff]
-
-    if recent_logs:
-        avg_sleep = sum(float(x["sleep_hours"]) for x in recent_logs) / len(recent_logs)
-        avg_energy = sum(int(x["energy"]) for x in recent_logs) / len(recent_logs)
-        avg_water = sum(int(x["water_glasses"]) for x in recent_logs) / len(recent_logs)
-        sleep_str = f"{avg_sleep:.1f}j"
-        energy_str = f"{avg_energy:.1f}/5"
-        water_str = f"{avg_water:.1f} gls"
+        with st.expander("Lihat detail hari ini"):
+            ex_text = f"Ya, {today_log['exercise_minutes']} menit" if today_log["exercise"] else "Tidak / istirahat"
+            note_text = today_log.get("note", "").strip() or "Tidak ada catatan."
+            st.markdown(
+                f'<dl class="pk-detail-list">'
+                f"<div><dt>Mulai tidur</dt><dd>Pukul {html.escape(today_log['bedtime'])}</dd></div>"
+                f"<div><dt>Olahraga</dt><dd>{html.escape(ex_text)}</dd></div>"
+                f"<div><dt>Kafein terakhir</dt><dd>{html.escape(today_log['caffeine'])}</dd></div>"
+                f"<div><dt>Catatan</dt><dd>{html.escape(note_text)}</dd></div>"
+                f"</dl>",
+                unsafe_allow_html=True,
+            )
     else:
-        sleep_str = "--"
-        energy_str = "--"
-        water_str = "--"
+        latest_hint = ""
+        if logs:
+            last = logs[0]
+            latest_hint = (
+                f"Catatan terakhir ({last['date']}): tidur {last['sleep_hours']} jam, "
+                f"{last['water_glasses']} gelas air, energi {last['energy']}/5."
+            )
+        st.markdown(
+            f'<div class="empty-today-card piko-tour-today">'
+            f'<div class="empty-today-title">Belum ada catatan hari ini</div>'
+            f'<p class="empty-today-desc">Klik <strong>Check-in Hari Ini</strong> di atas. Cukup geser beberapa slider, kurang dari 30 detik.</p>'
+            f"{water_glasses_html(0, WATER_TARGET, animate_from=None, compact=True)}"
+            f'<div class="empty-today-hint">{html.escape(latest_hint)}</div>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
-    st.markdown(
-        f"""
-        <div class="mini-grid">
-            <div class="mini-tile">
-                <div class="mini-val">{sleep_str}</div>
-                <div class="mini-lbl">Rata-rata Tidur</div>
-            </div>
-            <div class="mini-tile">
-                <div class="mini-val">{energy_str}</div>
-                <div class="mini-lbl">Rata-rata Energi</div>
-            </div>
-            <div class="mini-tile">
-                <div class="mini-val">{water_str}</div>
-                <div class="mini-lbl">Air Harian</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="pk-section-gap"></div>', unsafe_allow_html=True)
+
+    # ================= BLOK 3: MINGGU INI =================
+    _section_heading("calendar", "Minggu Ini")
+    col_cons, col_mission = st.columns(2, gap="medium")
+
+    with col_cons:
+        st.markdown(
+            f'<div class="soft-card piko-tour-streak">'
+            f'<div class="card-top-between">'
+            f'<div class="pk-stat-inline">'
+            f'<div class="pk-big-number">{consistency["filled_days"]}<small>/7</small></div>'
+            f'<div class="pk-stat-label">hari check-in</div>'
+            f"</div>"
+            f'<span class="cons-badge" style="background:{consistency["badge_bg"]}; color:{consistency["badge_text_color"]};">'
+            f'{svg_icon("star_fill", size=14)}<span>{html.escape(consistency["badge"])}</span></span>'
+            f"</div>"
+            f'{week_checklist_html(consistency["days_status"])}'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        with st.expander("Lihat detail konsistensi"):
+            st.markdown(
+                f'<div class="pk-detail-row">'
+                f'{get_piko_image_html(consistency["mascot_image"], size=72, alt_text="Maskot Piko menyemangati konsistensimu", floating=False)}'
+                f'<p class="pk-detail-text">{html.escape(consistency["support_message"])} '
+                f'Skor minggu ini: {consistency["percentage"]}%.</p>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+
+    with col_mission:
+        st.markdown(
+            f'<div class="soft-card mission-mini-card piko-tour-mission">'
+            f'<div class="card-kicker">{svg_icon("target", size=15, color=ICON_COLOR)}<span>Misi Piko</span></div>'
+            f'<h3 class="mission-mini-title">{html.escape(mission["title"])}</h3>'
+            f'{progress_bar_html(mission["progress_pct"], 100, "Progres misi", value_text=mission["current_stat"], pct_override=mission["progress_pct"] / 100)}'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        with st.expander("Lihat detail misi"):
+            st.markdown(
+                f'<div class="pk-detail-row">'
+                f'{get_piko_image_html(mission["image_path"], size=72, alt_text="Maskot Piko menyemangati misi minggu ini", floating=False)}'
+                f'<div><p class="pk-detail-text"><strong>Target:</strong> {html.escape(mission["target"])}</p>'
+                f'<p class="pk-detail-text">{html.escape(mission["reason"])}</p></div>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+
+
+def _fmt(value: float) -> str:
+    return f"{value:g}"

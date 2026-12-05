@@ -1,1 +1,1 @@
-# Package komponen tampilan (UI) untuk HeyPiko
+"""Paket komponen antarmuka pengguna (UI) untuk aplikasi HeyPiko."""

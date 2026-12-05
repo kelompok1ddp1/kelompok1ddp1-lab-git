@@ -14,3 +14,6 @@ Thumbs.db
 
 # Streamlit local secrets
 .streamlit/secrets.toml
+
+# Raw unoptimized source assets (optimized assets/piko_*.png are tracked)
+assets/Piko Assets/
