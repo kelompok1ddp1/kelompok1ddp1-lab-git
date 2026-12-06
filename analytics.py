@@ -216,7 +216,7 @@ def calculate_correlations(logs: List[Dict[str, Any]]) -> Dict[str, Any]:
         if len(computable_factors) >= 2:
             sentences.append("Selain itu, " + _format_factor_sentence(computable_factors[1], rank=2)[0].lower() + _format_factor_sentence(computable_factors[1], rank=2)[1:])
         sentences.append(
-            "Fokus jaga 1 kebiasaan teratas ini dulu aja minggu ini—perubahan kecil tapi konsisten jauh lebih awet!"
+            "Fokus jaga 1 kebiasaan teratas ini dulu aja minggu ini, perubahan kecil tapi konsisten jauh lebih awet!"
         )
 
     return {

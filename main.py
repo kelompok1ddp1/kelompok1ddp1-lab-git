@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from analytics import get_weekly_consistency
 from data_manager import generate_dummy_data, get_log_by_date, load_logs
@@ -278,6 +279,14 @@ details[data-testid="stExpander"] {
     overflow: hidden;
 }
 
+div[data-testid="stExpander"] [data-testid="stMarkdownContainer"] {
+    margin-bottom: 0 !important;
+}
+
+div[data-testid="stExpander"] .pk-detail-text:last-child {
+    margin-bottom: 0 !important;
+}
+
 /* ================= ANIMASI IDLE MASKOT PIKO ================= */
 @keyframes pikoFloat {
     0%, 100% {
@@ -337,7 +346,7 @@ details[data-testid="stExpander"] {
 
 /* ================= HEADER HALAMAN ================= */
 .page-header {
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.5rem;
 }
 
 .page-eyebrow {
@@ -353,16 +362,16 @@ details[data-testid="stExpander"] {
     border: 1px solid var(--piko-lavender);
     padding: 4px 13px;
     border-radius: 999px;
-    margin-bottom: 8px;
+    margin-bottom: 18px;
 }
 
 .page-title {
-    font-size: 2.05rem;
+    font-size: 2.05rem !important;
     font-weight: 800;
     color: var(--piko-ink);
     letter-spacing: -0.015em;
     line-height: 1.15;
-    margin: 0 0 4px 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
 }
 
@@ -851,7 +860,8 @@ details[data-testid="stExpander"] {
 .live-preview-card {
     border-radius: 24px;
     padding: 16px 18px;
-    margin-top: 10px;
+    margin-top: 0;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -1137,19 +1147,32 @@ details[data-testid="stExpander"] {
         flex-direction: column;
         justify-content: space-between;
     }
+    /* Sejajarkan baris 1 (Tidur & Energi & Fokus) di halaman Quick Check-in */
+    .st-key-ci_sleep_group,
+    .st-key-ci_mood_group {
+        min-height: 244px;
+        box-sizing: border-box;
+    }
 }
 
 /* 2. Kotak 7 hari: box-sizing dasar (aturan detail ada di blok Checklist 7 hari) */
 .days-strip { box-sizing: border-box; }
 
-/* 4. Jarak bawah widget di Quick Check-in */
+/* 4. Jarak bawah widget di Quick Check-in (rapat & seimbang) */
 .st-key-ci_sleep_group [data-testid="stSlider"],
 .st-key-ci_water_group [data-testid="stSlider"],
 .st-key-ci_mood_group [data-testid="stSlider"] {
-    padding-bottom: 14px;
+    padding-bottom: 0;
 }
-.st-key-ci_sleep_group .pk-bar, .st-key-ci_water_group .pk-water { margin-top: 14px; }
-.st-key-ci_mood_group [data-testid="stSlider"] + div { margin-top: 10px; }
+.st-key-ci_sleep_group .pk-bar {
+    margin-top: -6px;
+    margin-bottom: 6px;
+}
+.st-key-ci_water_group .pk-water {
+    margin-top: -12px;
+    margin-bottom: 10px;
+}
+.st-key-ci_mood_group [data-testid="stSlider"] + div { margin-top: 0; }
 
 /* Panduan Cara Pakai (dialog) */
 .pk-tut-card { display: flex; align-items: center; gap: 22px; margin: 18px 0 16px 0; padding: 18px 20px; border-radius: 24px; background: var(--piko-surface-card); border: 2px solid var(--piko-lavender); }
@@ -1380,7 +1403,7 @@ ul.pk-week > li.pk-day {
         grid-template-columns: repeat(2, 1fr);
     }
     .page-title {
-        font-size: 1.65rem;
+        font-size: 1.55rem !important;
     }
     .piko-footer {
         border-radius: 22px;
@@ -1507,6 +1530,170 @@ def render_footer() -> None:
     )
 
 
+def render_scroll_to_top(logged_in: bool) -> None:
+    """Menyuntikkan tombol melayang 'Kembali ke atas' di pojok kanan bawah saat halaman di-scroll."""
+    import json
+
+    inner_js = f"""
+(function() {{
+  var W = window, D = document;
+  var isLoggedIn = {"true" if logged_in else "false"};
+
+  if (!isLoggedIn) {{
+    var oldTour = D.getElementById('piko-tour-root');
+    if (oldTour) {{ oldTour.remove(); }}
+  }}
+
+  var oldStyle = D.getElementById('piko-scroll-top-style');
+  if (!oldStyle) {{
+    var st = D.createElement('style');
+    st.id = 'piko-scroll-top-style';
+    st.textContent =
+      '#piko-scroll-top-btn {{' +
+        'position: fixed; right: 24px; bottom: 24px; z-index: 2147481900;' +
+        'width: 48px; height: 48px; border-radius: 50%;' +
+        'border: 2px solid #FFFDFB; cursor: pointer;' +
+        'background: linear-gradient(135deg, #A062C8 0%, #7B4AA5 100%);' +
+        'color: #FFFDFB; display: inline-flex; align-items: center; justify-content: center;' +
+        'box-shadow: 0 8px 22px rgba(123, 74, 165, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.42);' +
+        'opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.86);' +
+        'transition: opacity 200ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, bottom 200ms ease;' +
+      '}}' +
+      '#piko-scroll-top-btn.is-visible {{' +
+        'opacity: 1; pointer-events: auto; transform: translateY(0) scale(1);' +
+      '}}' +
+      '#piko-scroll-top-btn.is-visible:hover {{' +
+        'transform: translateY(-3px) scale(1.07);' +
+        'box-shadow: 0 14px 28px rgba(123, 74, 165, 0.46), inset 0 2px 0 rgba(255, 255, 255, 0.52);' +
+      '}}' +
+      '#piko-scroll-top-btn.is-visible:active {{' +
+        'transform: translateY(1px) scale(0.94);' +
+      '}}' +
+      '#piko-scroll-top-btn:focus-visible {{' +
+        'outline: 3px solid #FFD23F; outline-offset: 3px;' +
+      '}}';
+    D.head.appendChild(st);
+  }}
+
+  var btn = D.getElementById('piko-scroll-top-btn');
+  if (!btn) {{
+    btn = D.createElement('button');
+    btn.id = 'piko-scroll-top-btn';
+    btn.type = 'button';
+    btn.title = 'Kembali ke atas';
+    btn.setAttribute('aria-label', 'Kembali ke atas');
+    btn.innerHTML =
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+    D.body.appendChild(btn);
+  }}
+
+  function isSidebarEl(el) {{
+    return !!(el && el.closest && el.closest('section[data-testid="stSidebar"]'));
+  }}
+
+  function findPrimaryScroller() {{
+    var bc = D.querySelector('.block-container') || D.querySelector('[data-testid="stMainBlockContainer"]');
+    var cur = bc ? bc.parentElement : null;
+    while (cur && cur !== D.body && cur !== D.documentElement) {{
+      if (!isSidebarEl(cur)) {{
+        var oy = W.getComputedStyle(cur).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && cur.scrollHeight > cur.clientHeight + 2) {{
+          return cur;
+        }}
+      }}
+      cur = cur.parentElement;
+    }}
+    return D.querySelector('section[data-testid="stMain"]') || D.scrollingElement || D.documentElement;
+  }}
+
+  function scrollToTopNow(smooth) {{
+    var scroller = W.__pikoPrimaryScroller || findPrimaryScroller();
+    W.__pikoPrimaryScroller = scroller;
+    var opts = {{ top: 0, behavior: smooth ? 'smooth' : 'auto' }};
+    if (scroller) {{
+      try {{ scroller.scrollTo(opts); }} catch (e) {{ scroller.scrollTop = 0; }}
+    }}
+    if (W.scrollY > 0) {{
+      try {{ W.scrollTo(opts); }} catch (e) {{ W.scrollTo(0, 0); }}
+    }}
+  }}
+
+  var rafPending = false;
+  var lastVisible = null;
+
+  function syncButtonPosition() {{
+    var hasFab = !!D.querySelector('.pk-tour-fab:not(.is-hidden)');
+    btn.style.bottom = hasFab ? '78px' : '24px';
+    btn.style.right = hasFab ? '20px' : '24px';
+  }}
+
+  function updateVisibilityNow() {{
+    rafPending = false;
+    var scroller = W.__pikoPrimaryScroller;
+    if (!scroller || !D.contains(scroller)) {{
+      scroller = findPrimaryScroller();
+      W.__pikoPrimaryScroller = scroller;
+    }}
+    var top = Math.max(W.scrollY || 0, scroller ? (scroller.scrollTop || 0) : 0);
+    var tourOpen = !!D.querySelector('.pk-tour-blocker.is-open');
+    var shouldShow = !tourOpen && top > 200;
+    if (shouldShow !== lastVisible) {{
+      lastVisible = shouldShow;
+      if (shouldShow) {{
+        syncButtonPosition();
+        btn.classList.add('is-visible');
+      }} else {{
+        btn.classList.remove('is-visible');
+      }}
+    }}
+  }}
+
+  function scheduleUpdate(evt) {{
+    if (evt && evt.target && evt.target !== D && evt.target !== W && typeof evt.target.scrollTop === 'number') {{
+      if (!isSidebarEl(evt.target) && evt.target.scrollHeight > evt.target.clientHeight + 2) {{
+        W.__pikoPrimaryScroller = evt.target;
+      }}
+    }}
+    if (!rafPending) {{
+      rafPending = true;
+      W.requestAnimationFrame(updateVisibilityNow);
+    }}
+  }}
+
+  btn.onclick = function() {{
+    scrollToTopNow(true);
+  }};
+
+  W.__pikoScrollTopUpdate = scheduleUpdate;
+  if (!W.__pikoScrollTopBound) {{
+    W.__pikoScrollTopBound = true;
+    var scrollHandler = function(e) {{ if (W.__pikoScrollTopUpdate) {{ W.__pikoScrollTopUpdate(e); }} }};
+    D.addEventListener('scroll', scrollHandler, {{ capture: true, passive: true }});
+    W.addEventListener('scroll', scrollHandler, {{ passive: true }});
+    W.addEventListener('resize', scrollHandler, {{ passive: true }});
+  }}
+
+  W.__pikoPrimaryScroller = findPrimaryScroller();
+  syncButtonPosition();
+  updateVisibilityNow();
+}})();
+"""
+    code = json.dumps(inner_js).replace("</", "<\\/")
+    loader = (
+        "<script>(function(){"
+        "try{var p=window.parent,d=p.document;"
+        "var old=d.getElementById('piko-scroll-top-script');if(old){old.remove();}"
+        "var s=d.createElement('script');s.id='piko-scroll-top-script';"
+        f"s.textContent={code};"
+        "d.head.appendChild(s);"
+        "}catch(e){console.error('Piko scroll-top gagal dimuat',e);}"
+        "})();</script>"
+    )
+    components.html(loader, height=0)
+
+
 def main() -> None:
     """Fungsi utama aplikasi Piko."""
     inject_custom_css()
@@ -1527,6 +1714,7 @@ def main() -> None:
     # Belum login -> tampilkan Landing Page penuh (tanpa sidebar aplikasi)
     if not current_user:
         render_home(logs)
+        render_scroll_to_top(logged_in=False)
         return
 
     # Sudah login -> tampilkan aplikasi utama HeyPiko
@@ -1551,6 +1739,7 @@ def main() -> None:
         render_dashboard(logs)
 
     render_footer()
+    render_scroll_to_top(logged_in=True)
 
 
 if __name__ == "__main__":

@@ -76,7 +76,7 @@ def water_glasses_html(
     if complete:
         status = "Target air tercapai!" if extra == 0 else f"Target tercapai, +{extra} gelas ekstra"
         aria = f"Air minum {current} dari {target} gelas. Target tercapai."
-        badge = f'<span class="pk-complete-badge">{svg_icon("sparkle_fill", size=14, extra_class="piko-star-twinkle")}<span>{status}</span></span>'
+        badge = f'<span class="pk-complete-badge"><span>{status}</span></span>'
     else:
         status = f"Sisa {remaining} gelas lagi"
         aria = f"Air minum {current} dari {target} gelas. Sisa {remaining} gelas."

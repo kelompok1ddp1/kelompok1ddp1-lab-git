@@ -143,7 +143,7 @@ def svg_icon(name: str, size: int = 18, color: str = "currentColor", extra_class
 DIALOGUE_BANK: Dict[str, str] = {
     "waiting": (
         "Halo! Piko belum tahu kabar energimu hari ini nih. "
-        "Yuk luangkan 20 detik buat check-in santai—apapun kondisimu hari ini tetap valid kok!"
+        "Yuk luangkan 20 detik buat check-in, apapun kondisimu hari ini tetap valid kok!"
     ),
     "thirsty_low": (
         "Tenggorokan Piko ikut terasa kering nih! Hari ini energimu lagi turun dan minum airmu masih "
