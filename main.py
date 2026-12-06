@@ -88,6 +88,12 @@ header[data-testid="stHeader"] {
     background: transparent !important;
 }
 
+/* Sembunyikan ikon tautan (anchor link) bawaan Streamlit di sebelah judul */
+[data-testid="stHeaderActionElements"],
+a.header-anchor {
+    display: none !important;
+}
+
 /* Sidebar dunia Piko */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #F3DCF9 0%, #F9E6DF 100%) !important;
@@ -256,11 +262,18 @@ div[data-testid="stTimeInput"] div[data-baseweb="input"] > div {
     color: var(--piko-ink) !important;
 }
 
+div[data-testid="stExpander"],
+details[data-testid="stExpander"] {
+    margin-top: 4px !important;
+}
+
+div[data-testid="stExpander"] details,
 details[data-testid="stExpander"] {
     background: var(--piko-surface-soft) !important;
     border: 1.5px solid var(--piko-lavender) !important;
-    border-radius: 22px !important;
+    border-radius: 20px !important;
     box-shadow: var(--piko-shadow-soft);
+    overflow: hidden;
 }
 
 /* ================= ANIMASI IDLE MASKOT PIKO ================= */
@@ -524,7 +537,8 @@ details[data-testid="stExpander"] {
     border-radius: 26px;
     padding: 22px 24px;
     box-shadow: var(--piko-shadow-soft);
-    height: 100%;
+    box-sizing: border-box;
+    margin-bottom: 14px;
 }
 
 .card-top-between {
@@ -948,7 +962,8 @@ details[data-testid="stExpander"] {
     border: 2px solid var(--piko-lavender);
     border-radius: 22px;
     padding: 15px 16px;
-    height: 100%;
+    box-sizing: border-box;
+    margin-bottom: 14px;
     box-shadow: var(--piko-shadow-soft);
 }
 
@@ -1086,31 +1101,44 @@ details[data-testid="stExpander"] {
 
 /* ================= PERBAIKAN LAYOUT & DETAIL ================= */
 /* 1. Jarak ikon dan teks di subjudul */
-.section-heading, .card-kicker, .form-section-title, .page-eyebrow {
+.card-kicker, .form-section-title, .page-eyebrow {
     display: inline-flex !important;
     align-items: center !important;
     gap: 10px !important;
 }
-.section-heading { display: flex !important; }
 .form-section-title { display: flex !important; }
-.section-heading .piko-svg-icon, .card-kicker .piko-svg-icon,
+.section-heading {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+}
+.section-heading > span,
+.section-heading > div {
+    display: inline-flex;
+    align-items: center;
+}
+.section-heading .piko-svg-icon {
+    margin: 0 10px 0 0 !important;
+    flex: 0 0 auto;
+}
+.card-kicker .piko-svg-icon,
 .form-section-title .piko-svg-icon, .page-eyebrow .piko-svg-icon {
     margin: 0 !important; vertical-align: middle; flex: 0 0 auto;
 }
 
-/* 2. Kotak 7 hari: ikon dan label tetap di dalam kotak */
-.days-strip, .pk-week { box-sizing: border-box; }
-.pk-week {
-    display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px; padding: 10px 8px !important; margin: 16px 0 4px 0 !important;
-    background: rgba(251, 235, 224, 0.7); border: 1.5px solid var(--piko-lavender); border-radius: 20px;
+/* Sejajarkan kartu konsistensi & misi Piko di blok Minggu Ini */
+@media (min-width: 769px) {
+    .piko-tour-streak,
+    .piko-tour-mission {
+        min-height: 256px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
 }
-.pk-day { min-width: 0; box-sizing: border-box; overflow: visible; }
-.pk-day-circle { box-sizing: border-box; flex: 0 0 auto; width: 34px; height: 34px; max-width: 100%; }
-.pk-day.is-today .pk-day-circle { border-width: 2px; }
-.pk-day-name { max-width: 100%; text-align: center; font-size: 0.68rem; line-height: 1.15; overflow-wrap: anywhere; }
-.pk-day-dot { flex: 0 0 auto; }
+
+/* 2. Kotak 7 hari: box-sizing dasar (aturan detail ada di blok Checklist 7 hari) */
+.days-strip { box-sizing: border-box; }
 
 /* 4. Jarak bawah widget di Quick Check-in */
 .st-key-ci_sleep_group [data-testid="stSlider"],
@@ -1243,20 +1271,77 @@ details[data-testid="stExpander"] {
 .pk-ring-label { font-size: 0.80rem; font-weight: 800; color: var(--piko-ink-muted); }
 
 /* Checklist 7 hari */
-.pk-week { display: flex; justify-content: space-between; gap: 6px; list-style: none; margin: 16px 0 4px 0; padding: 0; }
-.pk-day { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+[data-testid="stMarkdownContainer"] ul.pk-week,
+ul.pk-week {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    align-items: start;
+    gap: 6px !important;
+    list-style: none !important;
+    margin: 18px 0 4px 0 !important;
+    padding: 14px 12px !important;
+    box-sizing: border-box;
+    background: rgba(251, 235, 224, 0.7);
+    border: 1.5px solid var(--piko-lavender);
+    border-radius: 20px;
+}
+[data-testid="stMarkdownContainer"] ul.pk-week > li.pk-day,
+ul.pk-week > li.pk-day {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+    min-width: 0;
+    box-sizing: border-box;
+}
 .pk-day-circle {
-    width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: #FFFDFB; border: 2px solid var(--piko-lavender);
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 36px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFDFB;
+    border: 2px solid var(--piko-lavender);
+}
+.pk-day-circle svg {
+    flex: 0 0 auto;
 }
 .pk-day.is-done .pk-day-circle {
     background: linear-gradient(135deg, var(--piko-purple) 0%, var(--piko-purple-deep) 100%);
-    border-color: var(--piko-purple-deep); box-shadow: 0 4px 10px rgba(123, 74, 165, 0.28);
+    border-color: var(--piko-purple-deep);
+    box-shadow: 0 4px 10px rgba(123, 74, 165, 0.28);
     animation: pkPop 0.5s var(--piko-ease-squish) both;
 }
-.pk-day.is-today .pk-day-circle { background: #FFF6DA; border: 2px dashed var(--piko-purple); }
-.pk-day-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--piko-purple); }
-.pk-day-name { font-size: 0.72rem; font-weight: 800; color: var(--piko-ink); }
+.pk-day.is-today .pk-day-circle {
+    background: #FFF6DA;
+    border: 2px dashed var(--piko-purple);
+}
+.pk-day-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--piko-purple);
+}
+.pk-day-name {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--piko-ink);
+    text-align: center;
+    line-height: 1.2;
+    word-break: normal;
+    overflow-wrap: normal;
+}
 
 /* Perbandingan 2 kelompok */
 .pk-cmp { display: grid; gap: 8px; margin: 10px 0 6px 0; }
@@ -1399,7 +1484,7 @@ def render_footer() -> None:
     st.markdown(
         f'<div class="piko-footer">'
         f"{mini_piko}"
-        f"<span>Ditemani <strong>Piko</strong> — pelacak kebiasaan & ritme energi harian yang ramah</span>"
+        f"<span>Kenalan sama Piko! Teman tracking kebiasaan &amp; energi harianmu.</span>"
         f"{star_svg}"
         f"</div>",
         unsafe_allow_html=True,

@@ -166,10 +166,9 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
     corr = calculate_correlations(logs)
     mission = get_weekly_mission(logs)
 
-    spark_icon = svg_icon("sparkles", size=14, color="#7B4AA5")
     st.markdown(
         f'<div class="page-header">'
-        f'<div class="page-eyebrow">{spark_icon}<span>Pola Kebiasaan & Energi</span></div>'
+        f'<div class="page-eyebrow"><span>Pola Kebiasaan & Energi</span></div>'
         f'<h1 class="page-title">Insight Piko</h1>'
         f'<p class="page-subtitle">Kebiasaan apa yang paling memengaruhi energimu?</p>'
         f"</div>",
@@ -182,7 +181,6 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
         size=130,
         alt_text="Maskot Piko sedang menganalisis pola kebiasaanmu",
     )
-    kicker_icon = svg_icon("sparkles", size=15, color="#7B4AA5")
 
     if not corr["ready"]:
         pct_bar = int(round(corr["progress_ratio"] * 100))
@@ -191,7 +189,7 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
             f'<div class="insight-hero-grid">'
             f'<div class="insight-avatar">{thinking_img}</div>'
             f'<div class="insight-body">'
-            f'<div class="card-kicker">{kicker_icon}<span>Pola Utama</span></div>'
+            f'<div class="card-kicker"><span>Pola Utama</span></div>'
             f'<h3 class="insight-title">Piko masih mengumpulkan data</h3>'
             f'<p class="insight-paragraph">{_md_bold_to_html(corr["summary_text"])}</p>'
             f'{progress_bar_html(corr["logged_days"], corr["min_days"], "Data terkumpul", unit="hari")}'
@@ -205,7 +203,7 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
             f'<div class="insight-hero-grid">'
             f'<div class="insight-avatar">{thinking_img}</div>'
             f'<div class="insight-body">'
-            f'<div class="card-kicker">{kicker_icon}<span>Pola Utama · {corr["logged_days"]} hari data</span></div>'
+            f'<div class="card-kicker"><span>Pola Utama · {corr["logged_days"]} hari data</span></div>'
             f'<h3 class="insight-title">Yang paling memengaruhi energimu</h3>'
             f'<p class="insight-paragraph">{top_sentence}</p>'
             f"</div></div></div>",

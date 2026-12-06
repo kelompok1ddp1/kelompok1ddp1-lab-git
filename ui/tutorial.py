@@ -22,7 +22,7 @@ TUTORIAL_STEPS: List[Dict[str, str]] = [
         "tip": "Tanggal yang sudah terisi akan diperbarui, tidak dobel.",
     },
     {
-        "icon": "sparkles",
+        "icon": "message",
         "pose": "assets/piko_steady.png",
         "title": "Kenali Piko",
         "text": (

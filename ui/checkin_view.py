@@ -84,11 +84,10 @@ def render_checkin(logs: List[Dict[str, Any]]) -> None:
         st.session_state["ci_force_sync_date"] = edit_date_str
 
     is_edit_mode = bool(edit_date_str)
-    eyebrow_icon = svg_icon("sparkles", size=14, color="#7B4AA5")
 
     st.markdown(
         f'<div class="page-header">'
-        f'<div class="page-eyebrow">{eyebrow_icon}'
+        f'<div class="page-eyebrow">'
         f'<span>{"Mode Edit Catatan" if is_edit_mode else "Quick Check-in (< 30 Detik)"}</span></div>'
         f'<h1 class="page-title">{"Perbarui Catatan Harianmu" if is_edit_mode else "Ceritakan Harimu ke Piko"}</h1>'
         f'<p class="page-subtitle">Geser seperlunya saja. Piko langsung bereaksi.</p>'

@@ -56,8 +56,9 @@ def _format_tanggal_indo(d: date) -> str:
 
 
 def _section_heading(icon: str, text: str) -> None:
+    icon_html = svg_icon(icon, size=19, color=ICON_COLOR) if icon else ""
     st.markdown(
-        f'<h3 class="section-heading">{svg_icon(icon, size=19, color=ICON_COLOR)}<span>{html.escape(text)}</span></h3>',
+        f'<h3 class="section-heading">{icon_html}<span>{html.escape(text)}</span></h3>',
         unsafe_allow_html=True,
     )
 
@@ -137,7 +138,7 @@ def render_dashboard(logs: List[Dict[str, Any]]) -> None:
     st.markdown('<div class="pk-section-gap"></div>', unsafe_allow_html=True)
 
     # ================= BLOK 2: HARI INI =================
-    _section_heading("sparkles", "Hari Ini")
+    _section_heading("", "Hari Ini")
 
     if today_log:
         water = int(today_log["water_glasses"])
@@ -230,8 +231,10 @@ def render_dashboard(logs: List[Dict[str, Any]]) -> None:
     with col_mission:
         st.markdown(
             f'<div class="soft-card mission-mini-card piko-tour-mission">'
+            f"<div>"
             f'<div class="card-kicker">{svg_icon("target", size=15, color=ICON_COLOR)}<span>Misi Piko</span></div>'
             f'<h3 class="mission-mini-title">{html.escape(mission["title"])}</h3>'
+            f"</div>"
             f'{progress_bar_html(mission["progress_pct"], 100, "Progres misi", value_text=mission["current_stat"], pct_override=mission["progress_pct"] / 100)}'
             f"</div>",
             unsafe_allow_html=True,
