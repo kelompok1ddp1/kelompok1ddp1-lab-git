@@ -44,7 +44,7 @@ def _sync_widgets_for_date(target_date_str: str) -> None:
         st.session_state["ci_bedtime"] = _parse_bedtime(existing["bedtime"])
         st.session_state["ci_water"] = int(existing["water_glasses"])
         st.session_state["ci_exercise"] = "Ya" if existing["exercise"] else "Tidak"
-        st.session_state["ci_ex_minutes"] = max(15, int(existing["exercise_minutes"] or 25))
+        st.session_state["ci_ex_minutes"] = max(5, int(existing["exercise_minutes"] or 25))
         st.session_state["ci_caffeine"] = existing["caffeine"]
         st.session_state["ci_energy"] = int(existing["energy"])
         st.session_state["ci_focus"] = int(existing["focus"])
@@ -120,12 +120,12 @@ def render_checkin(logs: List[Dict[str, Any]]) -> None:
         )
         btn_c1, btn_c2, _ = st.columns([1.25, 1.25, 1.5])
         with btn_c1:
-            if st.button("Kembali ke Dashboard Piko", type="primary", use_container_width=True):
+            if st.button("Kembali ke Dashboard Piko", type="primary", width="stretch"):
                 st.session_state["edit_date"] = None
                 st.session_state["active_page"] = "dashboard"
                 st.rerun()
         with btn_c2:
-            if st.button("Lihat Riwayat Log", use_container_width=True):
+            if st.button("Lihat Riwayat Log", width="stretch"):
                 st.session_state["edit_date"] = None
                 st.session_state["active_page"] = "history"
                 st.rerun()
@@ -137,7 +137,7 @@ def render_checkin(logs: List[Dict[str, Any]]) -> None:
         with b_col1:
             st.info(f"Kamu sedang mengedit catatan tanggal **{edit_date_str}**. Simpan untuk memperbarui data tanpa duplikat.")
         with b_col2:
-            if st.button("Batal Edit", use_container_width=True):
+            if st.button("Batal Edit", width="stretch"):
                 st.session_state["edit_date"] = None
                 st.session_state["ci_force_sync_date"] = None
                 st.session_state["ci_date_picker"] = today
@@ -336,7 +336,7 @@ def render_checkin(logs: List[Dict[str, Any]]) -> None:
         if existing_for_selected
         else f"Simpan Check-in ({selected_date_str})"
     )
-    if st.button(save_btn_label, type="primary", use_container_width=True, key="submit_checkin_btn"):
+    if st.button(save_btn_label, type="primary", width="stretch", key="submit_checkin_btn"):
         try:
             saved_entry = save_log(preview_entry)
             updated_state = get_piko_state(saved_entry)

@@ -80,6 +80,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
         f'<div class="pk-stat-row">'
         f'{stat_html(f"{total_logs} hari", "Total tercatat", "calendar")}'
         f'{stat_html(f"{avg_sleep:.1f} jam", "Rata-rata tidur", "moon")}'
+        f'{stat_html(f"{avg_water:.1f} gelas", "Rata-rata air", "droplet")}'
         f'{stat_html(f"{avg_energy:.1f} / 5", "Rata-rata energi", "zap")}'
         f"</div>",
         unsafe_allow_html=True,
@@ -147,6 +148,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
                 f'<span class="habit-chip">{chip_moon}<span>{entry["sleep_hours"]} jam</span></span>'
                 f'<span class="habit-chip">{chip_drop}<span>{entry["water_glasses"]} gelas</span></span>'
                 f'<span class="habit-chip">{chip_act}<span>{ex_text}</span></span>'
+                f'<span class="habit-chip">{chip_cof}<span>Kafein: {html.escape(entry["caffeine"])}</span></span>'
                 f'<span class="habit-chip highlight">{chip_zap}<span>Energi {entry["energy"]}/5 · Fokus {entry["focus"]}/5</span></span>'
                 f"</div>"
                 f"{note_html}"
@@ -156,7 +158,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
 
         with row_col_actions:
             st.markdown('<div style="height: 8px;"></div>', unsafe_allow_html=True)
-            if st.button("Edit", key=f"edit_{d_str}", use_container_width=True):
+            if st.button("Edit", key=f"edit_{d_str}", width="stretch"):
                 st.session_state["edit_date"] = d_str
                 st.session_state["ci_loaded_date"] = None
                 st.session_state["ci_force_sync_date"] = None
@@ -165,7 +167,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
                 st.rerun()
 
             if confirm_target != d_str:
-                if st.button("Hapus", key=f"del_{d_str}", use_container_width=True):
+                if st.button("Hapus", key=f"del_{d_str}", width="stretch"):
                     st.session_state["confirm_delete_date"] = d_str
                     st.rerun()
 
@@ -175,7 +177,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
             with c_msg:
                 st.warning(f"Yakin ingin menghapus catatan tanggal **{d_str}**?")
             with c_yes:
-                if st.button("Ya, Hapus", key=f"yes_del_{d_str}", type="primary", use_container_width=True):
+                if st.button("Ya, Hapus", key=f"yes_del_{d_str}", type="primary", width="stretch"):
                     delete_log(d_str)
                     st.session_state["confirm_delete_date"] = None
                     st.session_state["history_deleted_notice"] = (
@@ -183,7 +185,7 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
                     )
                     st.rerun()
             with c_no:
-                if st.button("Batal", key=f"cancel_del_{d_str}", use_container_width=True):
+                if st.button("Batal", key=f"cancel_del_{d_str}", width="stretch"):
                     st.session_state["confirm_delete_date"] = None
                     st.rerun()
 
@@ -191,10 +193,10 @@ def render_history(logs: List[Dict[str, Any]]) -> None:
         _, mid, _ = st.columns([1, 1.4, 1])
         with mid:
             if show_all:
-                if st.button("Tampilkan lebih sedikit", use_container_width=True, key="history_less"):
+                if st.button("Tampilkan lebih sedikit", width="stretch", key="history_less"):
                     st.session_state["history_show_all"] = False
                     st.rerun()
             else:
-                if st.button(f"Lihat semua ({len(logs)} catatan)", use_container_width=True, key="history_more"):
+                if st.button(f"Lihat semua ({len(logs)} catatan)", width="stretch", key="history_more"):
                     st.session_state["history_show_all"] = True
                     st.rerun()

@@ -96,18 +96,18 @@ def show_tutorial() -> None:
         st.button(
             "Kembali",
             key="tut_back",
-            use_container_width=True,
+            width="stretch",
             disabled=step_idx == 0,
             on_click=_go,
             args=(-1,),
         )
     with col_close:
-        if st.button("Tutup", key="tut_close", use_container_width=True):
+        if st.button("Tutup", key="tut_close", width="stretch"):
             st.session_state["tut_step"] = 0
             st.rerun()
     with col_next:
         if is_last:
-            if st.button("Mulai Check-in", key="tut_start", type="primary", use_container_width=True):
+            if st.button("Mulai Check-in", key="tut_start", type="primary", width="stretch"):
                 st.session_state["tut_step"] = 0
                 st.session_state["edit_date"] = None
                 st.session_state["active_page"] = "checkin"
@@ -117,7 +117,7 @@ def show_tutorial() -> None:
                 "Lanjut",
                 key="tut_next",
                 type="primary",
-                use_container_width=True,
+                width="stretch",
                 on_click=_go,
                 args=(1,),
             )

@@ -12,8 +12,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Streamlit local secrets
+# Streamlit local secrets & akun lokal
 .streamlit/secrets.toml
+data/users.json
 
 # Raw unoptimized source assets (optimized assets/piko_*.png are tracked)
 assets/Piko Assets/

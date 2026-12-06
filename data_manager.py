@@ -246,7 +246,7 @@ def generate_dummy_data() -> List[Dict[str, Any]]:
 
 
 def load_logs() -> List[Dict[str, Any]]:
-    """Memuat seluruh log terurut dari tanggal terbaru; otomatis buat dummy data jika kosong/belum ada."""
+    """Memuat seluruh log terurut dari tanggal terbaru; otomatis buat dummy data jika file belum ada/rusak."""
     if not DATA_FILE.exists() or DATA_FILE.stat().st_size == 0:
         return generate_dummy_data()
 
@@ -256,8 +256,11 @@ def load_logs() -> List[Dict[str, Any]]:
     except (json.JSONDecodeError, OSError):
         return generate_dummy_data()
 
-    if not isinstance(raw_data, list) or len(raw_data) == 0:
+    if not isinstance(raw_data, list):
         return generate_dummy_data()
+
+    if len(raw_data) == 0:
+        return []
 
     valid_logs: List[Dict[str, Any]] = []
     seen_dates = set()

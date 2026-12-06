@@ -5,6 +5,7 @@ Entry point utama Streamlit: design tokens Piko, Custom CSS squishy, dan navigas
 
 from __future__ import annotations
 
+import html
 from datetime import date
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from piko_engine import get_piko_image_html, get_piko_state, svg_icon
 from ui.checkin_view import render_checkin
 from ui.dashboard_view import render_dashboard
 from ui.history_view import render_history
+from ui.home_view import render_home
 from ui.insight_view import render_insight
 from ui.tour import render_tour
 from ui.tutorial import open_tutorial
@@ -1392,9 +1394,14 @@ ul.pk-week > li.pk-day {
     )
 
 
-def render_sidebar(logs: list[dict]) -> str:
+def render_sidebar(logs: list[dict], current_user: dict) -> str:
     """Merender logo kecil Piko, status singkat, dan navigasi 4 halaman di sidebar."""
-    if "active_page" not in st.session_state:
+    if "active_page" not in st.session_state or st.session_state["active_page"] not in (
+        "dashboard",
+        "checkin",
+        "insight",
+        "history",
+    ):
         st.session_state["active_page"] = "dashboard"
 
     today_str = date.today().strftime("%Y-%m-%d")
@@ -1409,6 +1416,8 @@ def render_sidebar(logs: list[dict]) -> str:
         floating=False,
     )
     star_svg = svg_icon("star_fill", size=17, extra_class="piko-star-twinkle")
+    user_name = html.escape(str(current_user.get("name", "Teman Piko")))
+    user_handle = html.escape(str(current_user.get("username", "piko")))
 
     with st.sidebar:
         st.markdown(
@@ -1419,7 +1428,7 @@ def render_sidebar(logs: list[dict]) -> str:
             f'<div class="sidebar-brand-title-row">'
             f'<span class="sidebar-brand-title">Piko</span>{star_svg}'
             f"</div>"
-            f'<div class="sidebar-brand-sub">Habit & Energy Companion</div>'
+            f'<div class="sidebar-brand-sub">Halo, {user_name} (@{user_handle})</div>'
             f"</div>"
             f"</div>"
             f'<div class="sidebar-mini-status">'
@@ -1449,25 +1458,32 @@ def render_sidebar(logs: list[dict]) -> str:
                 label,
                 key=f"nav_{page_key}",
                 type="primary" if is_active else "secondary",
-                use_container_width=True,
+                width="stretch",
             ):
                 if page_key != "checkin":
                     st.session_state["edit_date"] = None
                 st.session_state["active_page"] = page_key
                 st.rerun()
 
-        if st.button("Cara Pakai", key="tutorial_btn_sidebar", use_container_width=True):
+        if st.button("Cara Pakai", key="tutorial_btn_sidebar", width="stretch"):
             open_tutorial()
         st.caption("Panduan singkat 4 langkah. Tur interaktif ada di tombol Demo Web (pojok kanan bawah).")
         st.markdown("---")
         with st.expander("Pengaturan Data Contoh"):
             st.caption("Muat ulang 10 hari data contoh awal untuk keperluan simulasi dan presentasi.")
-            if st.button("Reset 10 Hari Data Contoh", use_container_width=True):
+            if st.button("Reset 10 Hari Data Contoh", width="stretch"):
                 generate_dummy_data()
                 st.session_state["edit_date"] = None
                 st.session_state["ci_loaded_date"] = None
                 st.session_state["confirm_delete_date"] = None
                 st.rerun()
+
+        st.markdown('<div style="height:8px;"></div>', unsafe_allow_html=True)
+        if st.button("Keluar (Logout)", key="logout_btn_sidebar", width="stretch"):
+            st.session_state["current_user"] = None
+            st.session_state["active_page"] = "dashboard"
+            st.session_state["edit_date"] = None
+            st.rerun()
 
     return st.session_state["active_page"]
 
@@ -1494,14 +1510,33 @@ def render_footer() -> None:
 def main() -> None:
     """Fungsi utama aplikasi Piko."""
     inject_custom_css()
-    render_tour()
     logs = load_logs()
-    active_page = render_sidebar(logs)
+    current_user = st.session_state.get("current_user")
+
+    target_page = st.query_params.get("page")
+    if target_page in ("dashboard", "checkin", "insight", "history"):
+        if current_user:
+            st.session_state["active_page"] = target_page
+            if target_page != "checkin":
+                st.session_state["edit_date"] = None
+        else:
+            st.session_state["post_login_page"] = target_page
+            st.session_state["open_auth_on_load"] = True
+        st.query_params.clear()
+
+    # Belum login -> tampilkan Landing Page penuh (tanpa sidebar aplikasi)
+    if not current_user:
+        render_home(logs)
+        return
+
+    # Sudah login -> tampilkan aplikasi utama HeyPiko
+    render_tour()
+    active_page = render_sidebar(logs, current_user)
 
     # Tombol Cara Pakai di pojok kanan atas header halaman
     _, header_right = st.columns([5, 1.3])
     with header_right:
-        if st.button("Cara Pakai", key="tutorial_btn_top", use_container_width=True):
+        if st.button("Cara Pakai", key="tutorial_btn_top", width="stretch"):
             open_tutorial()
 
     if active_page == "dashboard":

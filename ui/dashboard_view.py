@@ -72,10 +72,14 @@ def render_dashboard(logs: List[Dict[str, Any]]) -> None:
     consistency = get_weekly_consistency(logs)
     mission = get_weekly_mission(logs)
 
+    current_user = st.session_state.get("current_user") or {}
+    user_name = str(current_user.get("name", "")).strip()
+    greeting = f"Halo, {html.escape(user_name)}! Apa kabar energimu hari ini?" if user_name else "Halo! Apa kabar energimu hari ini?"
+
     st.markdown(
         f'<div class="page-header">'
         f'<div class="page-eyebrow">{svg_icon("calendar", size=14, color=ICON_COLOR)}<span>{_format_tanggal_indo(today)}</span></div>'
-        f'<h1 class="page-title">Halo! Apa kabar energimu hari ini?</h1>'
+        f'<h1 class="page-title">{greeting}</h1>'
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -120,12 +124,12 @@ def render_dashboard(logs: List[Dict[str, Any]]) -> None:
     cta_col1, cta_col2, _ = st.columns([1.35, 1.2, 1.45])
     with cta_col1:
         cta_text = "Perbarui Check-in Hari Ini" if today_log else "Check-in Hari Ini"
-        if st.button(cta_text, type="primary", use_container_width=True, key="hero_cta_checkin"):
+        if st.button(cta_text, type="primary", width="stretch", key="hero_cta_checkin"):
             st.session_state["edit_date"] = today_str if today_log else None
             st.session_state["active_page"] = "checkin"
             st.rerun()
     with cta_col2:
-        if st.button("Lihat Pola Energi", use_container_width=True, key="hero_cta_insight"):
+        if st.button("Lihat Pola Energi", width="stretch", key="hero_cta_insight"):
             st.session_state["active_page"] = "insight"
             st.rerun()
 
@@ -187,12 +191,13 @@ def render_dashboard(logs: List[Dict[str, Any]]) -> None:
                 f"Catatan terakhir ({last['date']}): tidur {last['sleep_hours']} jam, "
                 f"{last['water_glasses']} gelas air, energi {last['energy']}/5."
             )
+        hint_html = f'<div class="empty-today-hint">{html.escape(latest_hint)}</div>' if latest_hint else ""
         st.markdown(
             f'<div class="empty-today-card piko-tour-today">'
             f'<div class="empty-today-title">Belum ada catatan hari ini</div>'
             f'<p class="empty-today-desc">Klik <strong>Check-in Hari Ini</strong> di atas. Cukup geser beberapa slider, kurang dari 30 detik.</p>'
             f"{water_glasses_html(0, WATER_TARGET, animate_from=None, compact=True)}"
-            f'<div class="empty-today-hint">{html.escape(latest_hint)}</div>'
+            f"{hint_html}"
             f"</div>",
             unsafe_allow_html=True,
         )

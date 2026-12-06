@@ -10,19 +10,26 @@ Aplikasi pelacak kebiasaan dan pola energi harian berbasis Python + Streamlit de
 ## Struktur Proyek
 
 ```text
-heypiko/
-├── main.py              # Entry point aplikasi & navigasi halaman
-├── data_manager.py      # Operasi CRUD & validasi data ke data/logs.json
-├── piko_engine.py       # Logika state/ekspresi Piko, baterai (%), & pesan suportif
-├── analytics.py         # Analisis korelasi kebiasaan vs energi, flexible streak, & misi mingguan
+kelompok1ddp1-lab-git/
+├── main.py              # Entry point aplikasi, tema CSS kustom, & routing sebelum/sesudah login
+├── auth_manager.py      # Autentikasi lokal (Daftar, Masuk dengan email/username, akun demo)
+├── data_manager.py      # Operasi CRUD & validasi data permanen ke data/logs.json
+├── piko_engine.py       # Logika state/ekspresi Piko, baterai (%), ikon SVG, & pesan suportif
+├── analytics.py         # Analisis korelasi kebiasaan vs energi, konsistensi mingguan, & misi Piko
 ├── ui/
 │   ├── __init__.py
-│   ├── styles.py        # Custom CSS & komponen visual aesthetic (mobile-first)
+│   ├── components.py    # Komponen visual progres (gelas air, progress bar, ring, checklist 7 hari)
+│   ├── home_view.py     # Halaman Landing Page (sebelum login) HeyPiko
+│   ├── auth_modal.py    # Popup window Login & Daftar Akun
 │   ├── dashboard_view.py
 │   ├── checkin_view.py
 │   ├── insight_view.py
-│   └── history_view.py
-├── assets/              # Ilustrasi ekspresi Piko (charged, steady, sleepy, waiting)
+│   ├── history_view.py
+│   ├── tutorial.py      # Dialog panduan singkat 4 langkah (Cara Pakai)
+│   ├── tour.py          # Konfigurasi & penyuntik tur interaktif (Demo Web)
+│   ├── tour.css
+│   └── tour.js
+├── assets/              # Ilustrasi ekspresi maskot Piko (charged, steady, sleepy, waiting, dll.)
 ├── data/
 │   └── logs.json        # Penyimpanan data check-in harian
 ├── .streamlit/
@@ -32,14 +39,11 @@ heypiko/
 
 ## Cara Menjalankan di Laptop
 
-```powershell
-# Jalankan langsung dari folder Project
-.\.venv\Scripts\streamlit.exe run heypiko\main.py
-```
-
-Atau jika berada di dalam folder `heypiko`:
+Jalankan dari folder utama proyek:
 
 ```powershell
-pip install -r requirements.txt
-streamlit run main.py
+python -m pip install -r requirements.txt
+python -m streamlit run main.py
 ```
+
+Aplikasi akan terbuka di browser pada `http://localhost:8501`.
