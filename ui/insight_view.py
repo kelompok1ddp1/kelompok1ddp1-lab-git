@@ -203,8 +203,8 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
             f'<div class="insight-hero-grid">'
             f'<div class="insight-avatar">{thinking_img}</div>'
             f'<div class="insight-body">'
-            f'<div class="card-kicker"><span>Pola Utama · {corr["logged_days"]} hari data</span></div>'
-            f'<h3 class="insight-title">Yang paling memengaruhi energimu</h3>'
+            f'<div class="card-kicker"><span>Pola Utama</span></div>'
+            f'<h3 class="insight-title">Ini yang Piko perhatiin...</h3>'
             f'<p class="insight-paragraph">{top_sentence}</p>'
             f"</div></div></div>",
             unsafe_allow_html=True,
@@ -274,6 +274,7 @@ def render_insight(logs: List[Dict[str, Any]]) -> None:
             "Bandingkan dengan:",
             options=["Jam Tidur", "Gelas Air", "Olahraga"],
             index=0,
+            filter_mode=None,
             key="insight_habit_select",
         )
     with ctrl_col2:

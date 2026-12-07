@@ -942,9 +942,11 @@ div[data-testid="stExpander"] .pk-detail-text:last-child {
 }
 
 .insight-title {
-    font-size: 1.32rem;
+    font-size: 1.42rem !important;
     font-weight: 800;
     color: var(--piko-ink);
+    line-height: 1.22;
+    padding: 0 !important;
     margin: 2px 0 8px 0 !important;
 }
 

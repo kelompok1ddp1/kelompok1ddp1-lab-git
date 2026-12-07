@@ -6,11 +6,13 @@ __pycache__/
 venv/
 env/
 
-# OS & Editor
+# OS, Editor, & Local Agent Tools
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.agents/
+demo-out/
 
 # Streamlit local secrets & akun lokal
 .streamlit/secrets.toml
