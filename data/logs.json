@@ -1,18 +1,6 @@
 [
   {
-    "date": "2026-12-04",
-    "sleep_hours": 7.0,
-    "bedtime": "23:00",
-    "water_glasses": 6,
-    "exercise": false,
-    "exercise_minutes": 0,
-    "caffeine": "Pagi",
-    "energy": 1,
-    "focus": 1,
-    "note": "arkavanjingggg"
-  },
-  {
-    "date": "2026-12-03",
+    "date": "2026-12-06",
     "sleep_hours": 7.5,
     "bedtime": "23:00",
     "water_glasses": 8,
@@ -24,7 +12,7 @@
     "note": "Habis lari pagi sebentar, siang kuliah & nugas gak ngantuk sama sekali!"
   },
   {
-    "date": "2026-12-02",
+    "date": "2026-12-05",
     "sleep_hours": 5.5,
     "bedtime": "01:30",
     "water_glasses": 4,
@@ -36,7 +24,7 @@
     "note": "Kejar deadline sampai larut & sempat ngopi jam 5 sore, badan agak lemas."
   },
   {
-    "date": "2026-12-01",
+    "date": "2026-12-04",
     "sleep_hours": 7.0,
     "bedtime": "23:30",
     "water_glasses": 7,
@@ -48,7 +36,7 @@
     "note": "Tidur cukup lumayan bantu jaga fokus pas kelas pagi."
   },
   {
-    "date": "2026-11-30",
+    "date": "2026-12-03",
     "sleep_hours": 6.0,
     "bedtime": "00:45",
     "water_glasses": 5,
@@ -60,7 +48,7 @@
     "note": "Jadwal cukup padat hari ini tapi energi masih cukup stabil."
   },
   {
-    "date": "2026-11-29",
+    "date": "2026-12-02",
     "sleep_hours": 8.0,
     "bedtime": "22:45",
     "water_glasses": 8,
@@ -72,7 +60,7 @@
     "note": "Tidur lebih awal + jalan cepat sore, bangun berasa segar banget."
   },
   {
-    "date": "2026-11-28",
+    "date": "2026-12-01",
     "sleep_hours": 5.0,
     "bedtime": "01:45",
     "water_glasses": 3,
@@ -84,7 +72,7 @@
     "note": "Lupa minum air karena rapat estafet seharian, sore agak pusing."
   },
   {
-    "date": "2026-11-27",
+    "date": "2026-11-30",
     "sleep_hours": 7.5,
     "bedtime": "23:15",
     "water_glasses": 7,
@@ -96,7 +84,7 @@
     "note": "Stretching & workout ringan di kamar bikin mood naik."
   },
   {
-    "date": "2026-11-26",
+    "date": "2026-11-29",
     "sleep_hours": 6.5,
     "bedtime": "00:15",
     "water_glasses": 6,
@@ -108,7 +96,7 @@
     "note": "Ritme kerja normal, habis makan siang sempat menguap dikit."
   },
   {
-    "date": "2026-11-25",
+    "date": "2026-11-28",
     "sleep_hours": 5.5,
     "bedtime": "01:15",
     "water_glasses": 4,
@@ -120,7 +108,7 @@
     "note": "Ngopi kemalaman bikin tidur kurang pulas."
   },
   {
-    "date": "2026-11-24",
+    "date": "2026-11-27",
     "sleep_hours": 8.0,
     "bedtime": "22:30",
     "water_glasses": 9,
